@@ -1,0 +1,57 @@
+# Project: Karpathy Loop Test Bed
+# Version: 0.1.0
+
+project:
+  name: karpathy_loop
+  version: 0.1.0
+  description: Karpathy-style auto-research loop for prompt engineering
+
+api:
+  provider: openrouter
+  base_url: https://openrouter.ai/api/v1
+  default_model: anthropic/claude-3-haiku
+  fallback_model: google/gemini-flash-1.5
+  max_tokens: 2048
+  timeout: 60
+
+agents:
+  generator:
+    temperature: 0.8
+    max_tokens: 1024
+    system_prompt: |
+      You are a research generator. Produce a plausible hypothesis and reasoning.
+      Do not critique your own work.
+  
+  critic:
+    temperature: 0.2
+    max_tokens: 1024
+    system_prompt: |
+      You are a harsh critic. Find flaws, missing evidence, and weaknesses.
+      Assume the hypothesis may be wrong.
+  
+  evaluator:
+    temperature: 0.3
+    max_tokens: 512
+    system_prompt: |
+      You are an evaluator. Score the hypothesis based on the critique.
+      Be decisive: accept, refine, or reject.
+
+execution:
+  max_iterations: 2
+  max_retries: 3
+  retry_delay: 2
+
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: logs/k_loop.log
+
+outputs:
+  base_dir: outputs
+  save_hypotheses: true
+  save_critiques: true
+  save_evaluations: true
+
+data:
+  memory_file: data/memory.json
+  save_accepted: true
